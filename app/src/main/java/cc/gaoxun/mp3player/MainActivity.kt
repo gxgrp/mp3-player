@@ -13,6 +13,9 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageButton
@@ -21,6 +24,7 @@ import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -28,6 +32,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.core.widget.doAfterTextChanged
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -47,7 +52,8 @@ class MainActivity : ComponentActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
     private val adapter = SongAdapter()
-    private var songs = emptyList<Song>()
+    private var allSongs = emptyList<Song>()
+    private var songs = emptyList<Song>() // the ones shown: all, or those matching the search
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private var controller: MediaController? = null
     private var asked = false
@@ -61,6 +67,9 @@ class MainActivity : ComponentActivity() {
     private lateinit var list: RecyclerView
     private lateinit var empty: View
     private lateinit var emptyText: TextView
+    private lateinit var searchBox: View
+    private lateinit var search: EditText
+    private lateinit var clearSearch: View
     private lateinit var emptyButton: Button
     private lateinit var playerBar: View
     private lateinit var nowTitle: TextView
@@ -105,6 +114,9 @@ class MainActivity : ComponentActivity() {
         list = findViewById(R.id.list)
         empty = findViewById(R.id.empty)
         emptyText = findViewById(R.id.emptyText)
+        searchBox = findViewById(R.id.searchBox)
+        search = findViewById(R.id.search)
+        clearSearch = findViewById(R.id.clearSearch)
         emptyButton = findViewById(R.id.emptyButton)
         playerBar = findViewById(R.id.playerBar)
         nowTitle = findViewById(R.id.nowTitle)
@@ -124,12 +136,30 @@ class MainActivity : ComponentActivity() {
         listPaddingBottom = list.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root)) { root, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            root.updatePadding(left = bars.left, right = bars.right)
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom // covers the nav bar when open
+            root.updatePadding(left = bars.left, right = bars.right, bottom = ime)
             header.updatePadding(top = headerPaddingTop + bars.top)
-            navInset = bars.bottom
+            navInset = if (ime > 0) 0 else bars.bottom
             applyBottomInset()
             WindowInsetsCompat.CONSUMED
         }
+
+        val clearOnBack = onBackPressedDispatcher.addCallback(this, enabled = false) { search.text.clear() }
+        search.doAfterTextChanged {
+            clearSearch.isVisible = !it.isNullOrEmpty()
+            clearOnBack.isEnabled = !it.isNullOrEmpty()
+            applySearch()
+        }
+        search.setOnEditorActionListener { _, action, _ ->
+            if (action == EditorInfo.IME_ACTION_SEARCH) hideKeyboard()
+            action == EditorInfo.IME_ACTION_SEARCH
+        }
+        clearSearch.setOnClickListener { search.text.clear() }
+        list.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(view: RecyclerView, state: Int) {
+                if (state == RecyclerView.SCROLL_STATE_DRAGGING) hideKeyboard()
+            }
+        })
 
         shuffleAll.setOnClickListener { shuffleAll() }
         playPause.setOnClickListener { togglePlay() }
@@ -218,16 +248,29 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    @SuppressLint("NotifyDataSetChanged")
     private fun showSongs(loaded: List<Song>) {
-        songs = loaded
+        allSongs = loaded
+        applySearch()
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    private fun applySearch() {
+        val query = search.text.toString()
+        songs = if (query.isBlank()) allSongs else allSongs.filter { it.matches(query) }
         adapter.notifyDataSetChanged()
-        count.text = resources.getQuantityString(R.plurals.song_count, loaded.size, loaded.size)
-        count.isVisible = loaded.isNotEmpty()
-        shuffleAll.isVisible = loaded.isNotEmpty()
-        emptyText.setText(R.string.no_songs)
+        searchBox.isVisible = allSongs.isNotEmpty()
+        count.text = resources.getQuantityString(R.plurals.song_count, songs.size, songs.size)
+        count.isVisible = songs.isNotEmpty()
+        shuffleAll.isVisible = songs.isNotEmpty()
+        if (allSongs.isEmpty()) emptyText.setText(R.string.no_songs)
+        else emptyText.text = getString(R.string.no_matches, query.trim())
         emptyButton.isVisible = false
-        empty.isVisible = loaded.isEmpty()
+        empty.isVisible = songs.isEmpty()
+    }
+
+    private fun hideKeyboard() {
+        getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(search.windowToken, 0)
+        search.clearFocus()
     }
 
     private fun showPermissionNeeded() {

@@ -3,6 +3,7 @@
 Plays the music stored on an Android phone (Android 7 or later), and keeps playing in the background.
 
 - Lists every song on the phone by title, leaving out call and voice recordings. Tap one to play it and the songs after it; **Shuffle** plays them all in random order.
+- Search by title, artist or album. It ignores case, full-width vs half-width letters, and hiragana vs katakana.
 - Keeps playing with the screen off or in another app, with controls in the notification and on the lock screen.
 - Earphone buttons work, wired or Bluetooth: play/pause, next, previous.
 - Pauses when the earphones are unplugged or disconnected, and for calls.

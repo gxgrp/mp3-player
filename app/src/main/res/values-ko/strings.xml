@@ -20,4 +20,7 @@
     <string name="repeat_off">반복 안 함</string>
     <string name="repeat_all">전체 반복</string>
     <string name="repeat_one">한 곡 반복</string>
+    <string name="search_hint">노래, 아티스트, 앨범 검색</string>
+    <string name="clear_search">검색어 지우기</string>
+    <string name="no_matches">‘%1$s’와(과) 일치하는 노래가 없습니다</string>
 </resources>

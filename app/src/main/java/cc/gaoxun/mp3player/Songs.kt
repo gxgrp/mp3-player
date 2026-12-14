@@ -19,6 +19,8 @@ class Song(
     val albumId: Long,
     val duration: Long,
 ) {
+    fun matches(query: String) = matchesSearch(query, title, artist, album)
+
     fun toMediaItem(): MediaItem = MediaItem.Builder()
         .setMediaId(id.toString())
         .setUri(songUri(id))

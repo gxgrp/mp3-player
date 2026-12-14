@@ -20,4 +20,7 @@
     <string name="repeat_off">リピート: オフ</string>
     <string name="repeat_all">全曲リピート</string>
     <string name="repeat_one">1曲リピート</string>
+    <string name="search_hint">曲、アーティスト、アルバムを検索</string>
+    <string name="clear_search">検索をクリア</string>
+    <string name="no_matches">「%1$s」に一致する曲はありません</string>
 </resources>

@@ -20,4 +20,7 @@
     <string name="repeat_off">不循环</string>
     <string name="repeat_all">列表循环</string>
     <string name="repeat_one">单曲循环</string>
+    <string name="search_hint">搜索歌曲、歌手、专辑</string>
+    <string name="clear_search">清除搜索</string>
+    <string name="no_matches">没有与“%1$s”匹配的歌曲</string>
 </resources>
