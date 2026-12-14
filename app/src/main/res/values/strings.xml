@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MP3 Player</string>
+    <plurals name="song_count">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <string name="song_subtitle" translatable="false">%1$s · %2$s</string>
+    <string name="shuffle_all">Shuffle</string>
+    <string name="unknown_artist">Unknown artist</string>
+    <string name="permission_needed">To show your songs, the app needs access to music and audio.</string>
+    <string name="allow">Allow</string>
+    <string name="open_settings">Open settings</string>
+    <string name="no_songs">No music found.\nCopy music files to this phone, for example to the Music folder.</string>
+    <string name="cant_play">Can\'t play “%1$s”</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="next">Next</string>
+    <string name="previous">Previous</string>
+    <string name="shuffle_on">Shuffle on</string>
+    <string name="shuffle_off">Shuffle off</string>
+    <string name="repeat_off">Repeat off</string>
+    <string name="repeat_all">Repeat all</string>
+    <string name="repeat_one">Repeat one</string>
+</resources>

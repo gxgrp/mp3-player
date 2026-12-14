@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MP3プレーヤー</string>
+    <plurals name="song_count">
+        <item quantity="other">%d曲</item>
+    </plurals>
+    <string name="shuffle_all">シャッフル</string>
+    <string name="unknown_artist">不明なアーティスト</string>
+    <string name="permission_needed">曲を表示するには、「音楽とオーディオ」へのアクセスを許可してください。</string>
+    <string name="allow">許可</string>
+    <string name="open_settings">設定を開く</string>
+    <string name="no_songs">音楽が見つかりません。\n音楽ファイルをこのスマートフォンの Music フォルダなどにコピーしてください。</string>
+    <string name="cant_play">「%1$s」を再生できません</string>
+    <string name="play">再生</string>
+    <string name="pause">一時停止</string>
+    <string name="next">次の曲</string>
+    <string name="previous">前の曲</string>
+    <string name="shuffle_on">シャッフル: オン</string>
+    <string name="shuffle_off">シャッフル: オフ</string>
+    <string name="repeat_off">リピート: オフ</string>
+    <string name="repeat_all">全曲リピート</string>
+    <string name="repeat_one">1曲リピート</string>
+</resources>

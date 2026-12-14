@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MP3播放器</string>
+    <plurals name="song_count">
+        <item quantity="other">%d 首歌曲</item>
+    </plurals>
+    <string name="shuffle_all">随机播放</string>
+    <string name="unknown_artist">未知艺术家</string>
+    <string name="permission_needed">需要“音乐和音频”权限才能显示你的歌曲。</string>
+    <string name="allow">允许</string>
+    <string name="open_settings">打开设置</string>
+    <string name="no_songs">没有找到音乐。\n请把音乐文件复制到手机上，比如 Music 文件夹。</string>
+    <string name="cant_play">无法播放“%1$s”</string>
+    <string name="play">播放</string>
+    <string name="pause">暂停</string>
+    <string name="next">下一首</string>
+    <string name="previous">上一首</string>
+    <string name="shuffle_on">随机播放：开</string>
+    <string name="shuffle_off">随机播放：关</string>
+    <string name="repeat_off">不循环</string>
+    <string name="repeat_all">列表循环</string>
+    <string name="repeat_one">单曲循环</string>
+</resources>
