@@ -3,6 +3,7 @@ package cc.gaoxun.mp3player
 import android.content.ContentUris
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.provider.MediaStore
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
@@ -36,7 +37,8 @@ private val ALBUM_ART: Uri = "content://media/external/audio/albumart".toUri()
 
 fun songUri(id: Long): Uri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id)
 
-/** Every song on the device's storage, sorted by title in the language's own order. */
+/** Every song on the device's storage except call and voice recordings, sorted by title in the language's own order. */
+@Suppress("DEPRECATION") // DATA is the only path column before Android 10.
 fun querySongs(context: Context): List<Song> {
     val columns = arrayOf(
         MediaStore.Audio.Media._ID,
@@ -45,12 +47,15 @@ fun querySongs(context: Context): List<Song> {
         MediaStore.Audio.Media.ALBUM,
         MediaStore.Audio.Media.ALBUM_ID,
         MediaStore.Audio.Media.DURATION,
+        if (Build.VERSION.SDK_INT >= 29) MediaStore.Audio.Media.RELATIVE_PATH else MediaStore.Audio.Media.DATA,
+        MediaStore.Audio.Media.MIME_TYPE,
     )
+    var selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
+    if (Build.VERSION.SDK_INT >= 31) selection += " AND ${MediaStore.Audio.Media.IS_RECORDING} = 0"
     val songs = ArrayList<Song>()
-    context.contentResolver.query(
-        MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, columns, "${MediaStore.Audio.Media.IS_MUSIC} != 0", null, null
-    )?.use { c ->
+    context.contentResolver.query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, columns, selection, null, null)?.use { c ->
         while (c.moveToNext()) {
+            if (isRecording(c.getString(6), c.getString(7))) continue
             songs += Song(
                 id = c.getLong(0),
                 title = c.getString(1).orEmpty(),
