@@ -20,12 +20,25 @@ android {
     // Lists the app's languages so Android 13+ offers them in Settings > Apps > Language.
     androidResources { generateLocaleConfig = true }
 
+    signingConfigs {
+        create("release") {
+            val store = System.getenv("MP3PLAYER_KEYSTORE")
+            if (store != null) {
+                storeFile = file(store)
+                storePassword = System.getenv("MP3PLAYER_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("MP3PLAYER_KEY_ALIAS")
+                keyPassword = System.getenv("MP3PLAYER_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (System.getenv("MP3PLAYER_KEYSTORE") != null)
+                signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
 

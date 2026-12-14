@@ -19,4 +19,6 @@ JDK 17 or later and the Android SDK (platform 36):
 ./gradlew assembleRelease
 ```
 
-The APK is `app/build/outputs/apk/release/app-release.apk`, signed with the debug key.
+The APK is `app/build/outputs/apk/release/app-release.apk`, signed with the debug key unless `MP3PLAYER_KEYSTORE`, `MP3PLAYER_KEYSTORE_PASSWORD`, `MP3PLAYER_KEY_ALIAS` and `MP3PLAYER_KEY_PASSWORD` are set.
+
+Pushing a `v*` tag builds a signed APK and publishes it as a GitHub release.
