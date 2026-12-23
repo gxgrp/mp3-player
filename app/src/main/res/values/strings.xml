@@ -25,4 +25,15 @@
     <string name="search_hint">Search songs, artists, albums</string>
     <string name="clear_search">Clear search</string>
     <string name="no_matches">No songs match “%1$s”</string>
+    <string name="earphone_buttons">Earphone buttons</string>
+    <string name="press_once">Press once</string>
+    <string name="play_or_pause">Play or pause</string>
+    <string name="press_twice">Press twice</string>
+    <string name="press_three_times">Press three times</string>
+    <string name="forward_10">Forward 10 seconds</string>
+    <string name="back_10">Back 10 seconds</string>
+    <string name="toggle_shuffle">Turn shuffle on or off</string>
+    <string name="do_nothing">Do nothing</string>
+    <string name="done">Done</string>
+    <string name="earphone_note">If your earphones have Next and Previous buttons, Next follows “Press twice” and Previous follows “Press three times”.</string>
 </resources>

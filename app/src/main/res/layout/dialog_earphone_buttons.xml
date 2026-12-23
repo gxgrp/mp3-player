@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="24dp">
+
+        <TextView
+            style="@style/PressLabel"
+            android:labelFor="@+id/pressOnce"
+            android:text="@string/press_once" />
+
+        <Spinner
+            android:id="@id/pressOnce"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <TextView
+            style="@style/PressLabel"
+            android:layout_marginTop="12dp"
+            android:labelFor="@+id/pressTwice"
+            android:text="@string/press_twice" />
+
+        <Spinner
+            android:id="@id/pressTwice"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <TextView
+            style="@style/PressLabel"
+            android:layout_marginTop="12dp"
+            android:labelFor="@+id/pressThreeTimes"
+            android:text="@string/press_three_times" />
+
+        <Spinner
+            android:id="@id/pressThreeTimes"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <TextView
+            style="@style/PressLabel"
+            android:layout_marginTop="16dp"
+            android:lineSpacingExtra="2dp"
+            android:text="@string/earphone_note" />
+    </LinearLayout>
+</ScrollView>

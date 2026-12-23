@@ -23,4 +23,15 @@
     <string name="search_hint">曲、アーティスト、アルバムを検索</string>
     <string name="clear_search">検索をクリア</string>
     <string name="no_matches">「%1$s」に一致する曲はありません</string>
+    <string name="earphone_buttons">イヤホンのボタン</string>
+    <string name="press_once">1回押す</string>
+    <string name="play_or_pause">再生/一時停止</string>
+    <string name="press_twice">2回押す</string>
+    <string name="press_three_times">3回押す</string>
+    <string name="forward_10">10秒進む</string>
+    <string name="back_10">10秒戻る</string>
+    <string name="toggle_shuffle">シャッフルのオン/オフ</string>
+    <string name="do_nothing">何もしない</string>
+    <string name="done">完了</string>
+    <string name="earphone_note">イヤホンに「次の曲」「前の曲」ボタンがある場合、「次の曲」は「2回押す」、「前の曲」は「3回押す」の設定に従います。</string>
 </resources>

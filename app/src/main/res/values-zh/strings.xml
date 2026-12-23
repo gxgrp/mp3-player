@@ -23,4 +23,15 @@
     <string name="search_hint">搜索歌曲、歌手、专辑</string>
     <string name="clear_search">清除搜索</string>
     <string name="no_matches">没有与“%1$s”匹配的歌曲</string>
+    <string name="earphone_buttons">耳机按键</string>
+    <string name="press_once">按一下</string>
+    <string name="play_or_pause">播放或暂停</string>
+    <string name="press_twice">按两下</string>
+    <string name="press_three_times">按三下</string>
+    <string name="forward_10">快进 10 秒</string>
+    <string name="back_10">后退 10 秒</string>
+    <string name="toggle_shuffle">开启或关闭随机播放</string>
+    <string name="do_nothing">无操作</string>
+    <string name="done">完成</string>
+    <string name="earphone_note">如果耳机有“下一首”和“上一首”键，“下一首”键按“按两下”的设置执行，“上一首”键按“按三下”的设置执行。</string>
 </resources>

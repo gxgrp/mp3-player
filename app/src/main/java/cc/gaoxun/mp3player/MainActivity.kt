@@ -2,6 +2,7 @@ package cc.gaoxun.mp3player
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -17,10 +18,13 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.SeekBar
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -58,6 +62,7 @@ class MainActivity : ComponentActivity() {
     private var controller: MediaController? = null
     private var asked = false
     private var seeking = false
+    private var earphoneDialog: AlertDialog? = null
     private var navInset = 0
     private var barPaddingBottom = 0
     private var listPaddingBottom = 0
@@ -161,6 +166,7 @@ class MainActivity : ComponentActivity() {
             }
         })
 
+        findViewById<View>(R.id.earphoneButtons).setOnClickListener { showEarphoneButtons() }
         shuffleAll.setOnClickListener { shuffleAll() }
         playPause.setOnClickListener { togglePlay() }
         findViewById<View>(R.id.next).setOnClickListener { controller?.seekToNext() }
@@ -219,6 +225,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        earphoneDialog?.dismiss()
         io.shutdown()
         super.onDestroy()
     }
@@ -266,6 +273,36 @@ class MainActivity : ComponentActivity() {
         else emptyText.text = getString(R.string.no_matches, query.trim())
         emptyButton.isVisible = false
         empty.isVisible = songs.isEmpty()
+    }
+
+    @SuppressLint("InflateParams") // a dialog's view has no parent yet
+    private fun showEarphoneButtons() {
+        if (earphoneDialog?.isShowing == true) return
+        hideKeyboard()
+        val view = layoutInflater.inflate(R.layout.dialog_earphone_buttons, null)
+        val settings = PressSettings(this)
+        bindPress(view.findViewById(R.id.pressOnce), settings, Press.ONCE)
+        bindPress(view.findViewById(R.id.pressTwice), settings, Press.TWICE)
+        bindPress(view.findViewById(R.id.pressThreeTimes), settings, Press.THREE_TIMES)
+        earphoneDialog = AlertDialog.Builder(this)
+            .setTitle(R.string.earphone_buttons)
+            .setView(view)
+            .setPositiveButton(R.string.done, null)
+            .show()
+    }
+
+    private fun bindPress(spinner: Spinner, settings: PressSettings, press: Press) {
+        val actions = press.choices
+        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, actions.map { getString(it.label) })
+            .apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        spinner.setSelection(actions.indexOf(settings[press]))
+        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
+                settings[press] = actions[position]
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>) = Unit
+        }
     }
 
     private fun hideKeyboard() {

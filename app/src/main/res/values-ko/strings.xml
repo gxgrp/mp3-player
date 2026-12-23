@@ -23,4 +23,15 @@
     <string name="search_hint">노래, 아티스트, 앨범 검색</string>
     <string name="clear_search">검색어 지우기</string>
     <string name="no_matches">‘%1$s’와(과) 일치하는 노래가 없습니다</string>
+    <string name="earphone_buttons">이어폰 버튼</string>
+    <string name="press_once">한 번 누르기</string>
+    <string name="play_or_pause">재생/일시정지</string>
+    <string name="press_twice">두 번 누르기</string>
+    <string name="press_three_times">세 번 누르기</string>
+    <string name="forward_10">10초 앞으로</string>
+    <string name="back_10">10초 뒤로</string>
+    <string name="toggle_shuffle">셔플 켜기/끄기</string>
+    <string name="do_nothing">동작 없음</string>
+    <string name="done">완료</string>
+    <string name="earphone_note">이어폰에 다음 곡/이전 곡 버튼이 있으면 다음 곡 버튼은 ‘두 번 누르기’, 이전 곡 버튼은 ‘세 번 누르기’ 설정을 따릅니다.</string>
 </resources>
