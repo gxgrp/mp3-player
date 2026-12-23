@@ -13,8 +13,8 @@ android {
         applicationId = "cc.gaoxun.mp3player"
         minSdk = 34
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
     }
 
     // Lists the app's languages so Android offers them in Settings > Apps > Language.
