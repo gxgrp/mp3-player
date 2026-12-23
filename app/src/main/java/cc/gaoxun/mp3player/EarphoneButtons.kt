@@ -8,7 +8,6 @@ import android.view.KeyEvent
 import android.view.ViewConfiguration
 import androidx.annotation.OptIn
 import androidx.annotation.StringRes
-import androidx.core.content.IntentCompat
 import androidx.core.content.edit
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -55,7 +54,7 @@ class EarphoneButtons(private val player: Player, private val settings: PressSet
     /** Returns false for events Media3 should handle itself. */
     fun onMediaButton(intent: Intent): Boolean {
         if (intent.component != null) return false // a notification button, not an earphone
-        val event = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_KEY_EVENT, KeyEvent::class.java) ?: return false
+        val event = intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent::class.java) ?: return false
         val pressed = event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0
         when (event.keyCode) {
             KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> if (pressed) countPress()

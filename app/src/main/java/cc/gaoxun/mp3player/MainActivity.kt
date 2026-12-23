@@ -8,23 +8,18 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.view.ViewGroup
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.SeekBar
-import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -37,6 +32,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.Lifecycle
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -49,9 +45,7 @@ import java.util.concurrent.Executors
 import kotlin.random.Random
 
 class MainActivity : ComponentActivity() {
-    private val permission =
-        if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO
-        else Manifest.permission.READ_EXTERNAL_STORAGE
+    private val permission = Manifest.permission.READ_MEDIA_AUDIO
 
     private val handler = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
@@ -62,7 +56,7 @@ class MainActivity : ComponentActivity() {
     private var controller: MediaController? = null
     private var asked = false
     private var seeking = false
-    private var earphoneDialog: AlertDialog? = null
+    private var updateDialog: AlertDialog? = null
     private var navInset = 0
     private var barPaddingBottom = 0
     private var listPaddingBottom = 0
@@ -166,7 +160,9 @@ class MainActivity : ComponentActivity() {
             }
         })
 
-        findViewById<View>(R.id.earphoneButtons).setOnClickListener { showEarphoneButtons() }
+        findViewById<View>(R.id.settings).setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
         shuffleAll.setOnClickListener { shuffleAll() }
         playPause.setOnClickListener { togglePlay() }
         findViewById<View>(R.id.next).setOnClickListener { controller?.seekToNext() }
@@ -208,6 +204,7 @@ class MainActivity : ComponentActivity() {
             }
             else -> showPermissionNeeded()
         }
+        Updater.autoCheck(this, ::showUpdate)
     }
 
     override fun onStop() {
@@ -225,7 +222,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        earphoneDialog?.dismiss()
+        updateDialog?.dismiss()
         io.shutdown()
         super.onDestroy()
     }
@@ -275,34 +272,16 @@ class MainActivity : ComponentActivity() {
         empty.isVisible = songs.isEmpty()
     }
 
-    @SuppressLint("InflateParams") // a dialog's view has no parent yet
-    private fun showEarphoneButtons() {
-        if (earphoneDialog?.isShowing == true) return
-        hideKeyboard()
-        val view = layoutInflater.inflate(R.layout.dialog_earphone_buttons, null)
-        val settings = PressSettings(this)
-        bindPress(view.findViewById(R.id.pressOnce), settings, Press.ONCE)
-        bindPress(view.findViewById(R.id.pressTwice), settings, Press.TWICE)
-        bindPress(view.findViewById(R.id.pressThreeTimes), settings, Press.THREE_TIMES)
-        earphoneDialog = AlertDialog.Builder(this)
-            .setTitle(R.string.earphone_buttons)
-            .setView(view)
-            .setPositiveButton(R.string.done, null)
-            .show()
-    }
-
-    private fun bindPress(spinner: Spinner, settings: PressSettings, press: Press) {
-        val actions = press.choices
-        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, actions.map { getString(it.label) })
-            .apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-        spinner.setSelection(actions.indexOf(settings[press]))
-        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
-                settings[press] = actions[position]
+    private fun showUpdate(release: Release) {
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return
+        updateDialog = AlertDialog.Builder(this)
+            .setTitle(getString(R.string.update_title, release.version))
+            .setMessage(R.string.update_message)
+            .setPositiveButton(R.string.update) { _, _ ->
+                startActivity(Intent(this, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_UPDATE, true))
             }
-
-            override fun onNothingSelected(parent: AdapterView<*>) = Unit
-        }
+            .setNegativeButton(R.string.later, null)
+            .show()
     }
 
     private fun hideKeyboard() {
@@ -318,7 +297,7 @@ class MainActivity : ComponentActivity() {
         emptyButton.setText(if (canAsk) R.string.allow else R.string.open_settings)
         emptyButton.setOnClickListener {
             if (canAsk) requestPermission.launch(permission)
-            else startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+            else startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
         }
         emptyButton.isVisible = true
     }

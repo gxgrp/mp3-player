@@ -2,6 +2,9 @@ package cc.gaoxun.mp3player
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -20,6 +23,13 @@ class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
     private var earphoneButtons: EarphoneButtons? = null
     private var failures = 0
+    private val handler = Handler(Looper.getMainLooper())
+    private val sleep = Runnable {
+        session?.player?.pause()
+        SleepTimer.set(0)
+    }
+    private lateinit var settings: Settings
+    private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> applySettings() }
 
     override fun onCreate() {
         super.onCreate()
@@ -28,14 +38,16 @@ class PlaybackService : MediaSessionService() {
                 AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),
                 /* handleAudioFocus = */ true,
             )
-            .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .setSeekForwardIncrementMs(SEEK_STEP_MS)
             .setSeekBackIncrementMs(SEEK_STEP_MS)
             .build()
         player.addListener(object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
-                if (isPlaying) failures = 0
+                if (!isPlaying) return
+                failures = 0
+                if (SleepTimer.left == 0L) SleepTimer.set(0) // ran out while paused
+                scheduleSleep()
             }
 
             override fun onPlayerError(error: PlaybackException) {
@@ -75,11 +87,32 @@ class PlaybackService : MediaSessionService() {
                 ) = buttons.onMediaButton(intent)
             })
             .build()
+        settings = Settings(this)
+        applySettings()
+        settings.prefs.registerOnSharedPreferenceChangeListener(settingsListener)
+        SleepTimer.onChange = ::scheduleSleep
+        scheduleSleep()
+    }
+
+    @OptIn(UnstableApi::class)
+    private fun applySettings() {
+        val player = session?.player as? ExoPlayer ?: return
+        player.setPlaybackSpeed(settings.speed)
+        player.skipSilenceEnabled = settings.skipSilence
+        player.setHandleAudioBecomingNoisy(settings.pauseOnDisconnect)
+    }
+
+    private fun scheduleSleep() {
+        handler.removeCallbacks(sleep)
+        SleepTimer.left?.let { handler.postDelayed(sleep, it) }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
     override fun onDestroy() {
+        settings.prefs.unregisterOnSharedPreferenceChangeListener(settingsListener)
+        SleepTimer.onChange = null
+        handler.removeCallbacks(sleep)
         earphoneButtons?.release()
         earphoneButtons = null
         session?.run {

@@ -31,10 +31,10 @@
                 android:textStyle="bold" />
 
             <ImageButton
-                android:id="@+id/earphoneButtons"
+                android:id="@+id/settings"
                 style="@style/ControlButton"
-                android:contentDescription="@string/earphone_buttons"
-                android:src="@drawable/ic_headset"
+                android:contentDescription="@string/settings"
+                android:src="@drawable/ic_settings"
                 android:tint="@color/text2" />
         </LinearLayout>
 

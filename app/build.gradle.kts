@@ -11,13 +11,13 @@ android {
 
     defaultConfig {
         applicationId = "cc.gaoxun.mp3player"
-        minSdk = 24
+        minSdk = 34
         targetSdk = 36
         versionCode = 3
         versionName = "1.2"
     }
 
-    // Lists the app's languages so Android 13+ offers them in Settings > Apps > Language.
+    // Lists the app's languages so Android offers them in Settings > Apps > Language.
     androidResources { generateLocaleConfig = true }
 
     signingConfigs {
